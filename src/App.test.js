@@ -13,6 +13,13 @@ test('presents the career story and measurable impact', () => {
   expect(screen.getAllByText('99.5', { exact: true }).length).toBeGreaterThan(0);
 });
 
+test('offers the Word resume as a direct download', () => {
+  render(<App />);
+  const resume = screen.getByRole('link', { name: /download resume \(docx\)/i });
+  expect(resume).toHaveAttribute('href', '/Sivaram_P_Resume.docx');
+  expect(resume).toHaveAttribute('download');
+});
+
 test('highlights projects and links to the public dashboard repository', () => {
   render(<App />);
 

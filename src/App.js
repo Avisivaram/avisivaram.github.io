@@ -162,6 +162,12 @@ function App() {
             <p>I build data pipelines and analytics platforms for credit risk and regulatory reporting at HDFC Bank.</p>
             <div className="actions">
               <a className="primary" href="#work">View projects ↓</a>
+              <a className="resume" href="/Sivaram_P_Resume.docx" download>
+                <svg className="arrow-icon" viewBox="0 0 18 18" aria-hidden="true">
+                  <path d="M9 2v10m-4-4 4 4 4-4M2 12v4h14v-4" />
+                </svg>
+                Download resume <span>(DOCX)</span>
+              </a>
               <a href="https://github.com/Avisivaram">GitHub <ArrowIcon /></a>
             </div>
           </div>
