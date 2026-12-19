@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
 
 test('presents the career story and measurable impact', () => {
@@ -35,6 +35,26 @@ test('highlights projects and links to the public dashboard repository', () => {
     'href',
     'https://github.com/Avisivaram/upi-fraud-alerts-dashboard'
   );
+});
+
+test('each project reveals its own technical breakdown on demand', () => {
+  render(<App />);
+  const cases = [
+    ['Credit Bureau & Risk Analytics', /how i improved pipeline performance/i, /partitioned the data/i],
+    ['Table Load Orchestration', /how a scheduled load runs/i, /duplicate keys/i],
+    ['UPI Fraud Alerts Dashboard', /how i handled overlapping alerts/i, /only once in the overall total/i],
+  ];
+  for (const [name, title, detail] of cases) {
+    const project = within(screen.getByRole('article', { name }));
+    const toggle = project.getByText(title);
+    const explanation = project.getByText(detail);
+    expect(explanation).not.toBeVisible();
+    fireEvent.click(toggle);
+    expect(explanation).toBeVisible();
+    expect(project.getAllByRole('listitem')).toHaveLength(3);
+    fireEvent.click(toggle);
+    expect(explanation).not.toBeVisible();
+  }
 });
 
 test('provides the requested public contact methods', () => {

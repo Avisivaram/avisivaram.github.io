@@ -54,6 +54,35 @@ b { display:block; margin:0 0 4px; font-size:32px }
 aside div+div,details { margin-top:20px }
 .wide { grid-column:2/-1 }
 h4 { margin:0; font-size:20px }
+.project { row-gap:20px; padding-bottom:28px }
+.project-details { grid-column:1/-1; margin:0 }
+.project-details summary {
+  display:flex; align-items:center; gap:10px; min-height:44px;
+  width:fit-content; list-style:none; line-height:1.4;
+}
+.project-details summary::-webkit-details-marker { display:none }
+.project-details summary::before {
+  content:""; flex:none; width:24px; height:24px; border:1px solid; border-radius:50%;
+  background:linear-gradient(currentColor,currentColor) center/10px 1px no-repeat,
+             linear-gradient(currentColor,currentColor) center/1px 10px no-repeat;
+}
+.project-details[open] summary::before { background-size:10px 1px,0 0 }
+.project-details summary:hover { text-decoration:underline; text-underline-offset:4px }
+.project-details summary:focus-visible { outline:2px solid var(--blue); outline-offset:4px }
+.project-details ol {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:32px;
+  list-style:none; counter-reset:step; margin:16px 0 10px; padding:clamp(20px,2.5vw,36px);
+  background:#eff2fa; border-top:1px solid var(--blue);
+}
+.project-details li { counter-increment:step; font-size:15px }
+.project-details h4 { color:#171a21; line-height:1.3; margin-bottom:10px }
+.project-details h4::before {
+  content:counter(step, decimal-leading-zero) " /";
+  display:block; font:13px 'Courier New',monospace; color:var(--blue); margin-bottom:12px;
+}
+@media(max-width:900px) {
+  .project-details ol { grid-template-columns:1fr; gap:24px }
+}
 #about article { padding:22px 0 }
 #contact a { border-bottom:1px solid; padding-bottom:6px }
 @media(max-width:800px) {

@@ -36,10 +36,25 @@ const projects = [
     category: 'BANKING · DATA ENGINEERING',
     title: 'Credit Bureau & Risk Analytics',
     description:
-      'An end-to-end pipeline that takes credit bureau data from raw ingestion to validated, analytics-ready tables for risk and credit teams.',
+      'Credit and risk analysts needed reliable tables on a recurring schedule. I built a pipeline that cleans and validates raw credit bureau records, then cut its runtime by 35% without sacrificing accuracy.',
     tags: ['Azure Databricks', 'PySpark', 'SSIS', 'SQL Server'],
+    detailTitle: 'How I improved pipeline performance',
+    steps: [
+      {
+        title: 'Prepare the records',
+        text: 'I used PySpark on Azure Databricks to clean and standardize incoming bureau records. That gave the downstream joins a consistent set of fields to work with.',
+      },
+      {
+        title: 'Tune the joins',
+        text: 'I restructured the PySpark transformations and adjusted how Spark partitioned the data for joins. This changed how Spark distributed the work across parallel tasks.',
+      },
+      {
+        title: 'Check the output',
+        text: 'I added checks at two levels: individual fields and complete records. With these controls in place, the pipeline maintained 99.5% accuracy across scheduled runs.',
+      },
+    ],
     outcomes: [
-      { value: '35%', label: 'faster pipeline runs' },
+      { value: '35%', label: 'less processing time' },
       { value: '99.5%', label: 'data accuracy' },
     ],
   },
@@ -48,8 +63,23 @@ const projects = [
     category: 'PLATFORM · ORCHESTRATION',
     title: 'Table Load Orchestration',
     description:
-      'A web platform to configure, schedule, and monitor Spark JDBC loads, with parallel connections, cancellable runs, and live job progress.',
-    tags: ['Django', 'PySpark', 'MySQL', 'LDAP'],
+      'I built a Django app for scheduling and monitoring Spark table loads. Users can wait for source data to be ready, track each Spark stage in real time, and cancel a running job.',
+    tags: ['Django', 'PySpark', 'JDBC', 'MySQL', 'LDAP', 'SMTP'],
+    detailTitle: 'How a scheduled load runs',
+    steps: [
+      {
+        title: 'Wait for the source',
+        text: 'Users sign in through LDAP and configure a one-time, daily, or weekly load. If a start condition is set, the scheduler checks the source every minute until the condition passes or the wait limit expires.',
+      },
+      {
+        title: 'Move and merge data',
+        text: 'Spark runs the source SQL over JDBC and repartitions the results for parallel writes. In merge mode, I stage the rows, check for duplicate keys, then update existing records and insert new ones in one transaction.',
+      },
+      {
+        title: 'Monitor each run',
+        text: 'I connected the progress display to Spark job and stage status. The dashboard shows daily run counts and durations, and email notifications include source row counts and any errors.',
+      },
+    ],
     outcomes: [
       { value: '3 modes', label: 'overwrite · append · merge' },
       { value: 'Live', label: 'run progress & alerts' },
@@ -60,8 +90,23 @@ const projects = [
     category: 'ANALYTICS · PERSONAL PROJECT',
     title: 'UPI Fraud Alerts Dashboard',
     description:
-      'An interactive dashboard for exploring fraud alerts across 200M+ transactions, with multi-rule analysis and carefully recalculated false-positive metrics.',
-    tags: ['Python', 'Streamlit', 'Pandas', 'Plotly'],
+      'I built a Streamlit dashboard to compare fraud alerts with confirmed fraud across 200M+ UPI transactions. Analysts can see which rules flag the same activity without inflating the overall alert count.',
+    tags: ['Python', 'Streamlit', 'Pandas', 'Plotly', 'Excel'],
+    detailTitle: 'How I handled overlapping alerts',
+    steps: [
+      {
+        title: 'Compare segments',
+        text: 'I used Pandas to group aggregate Excel data by device, transaction type, and time of day. Interactive Plotly charts show daily trends, recent seven-day results, and month-over-month changes.',
+      },
+      {
+        title: 'Separate rule matches',
+        text: 'If an alert matches rules A and B, it belongs in both rule views but only once in the overall total. I split the rule list for per-rule analysis and kept the original rows for totals.',
+      },
+      {
+        title: 'Recalculate the rate',
+        text: 'For each filtered view, I subtract confirmed fraud from total alerts and divide by total alerts. This gives the share of alerts that were false positives without giving a quiet day the same weight as a busy one.',
+      },
+    ],
     outcomes: [
       { value: '10M+', label: 'alerts analyzed' },
       { value: '50K+', label: 'confirmed fraud records' },
@@ -141,6 +186,41 @@ function Landscape() {
   );
 }
 
+function Project({ project }) {
+  const titleId = 'project-' + project.number;
+  return (
+    <article className="project" aria-labelledby={titleId}>
+      <div>
+        <small>{project.category}</small>
+        <h3 id={titleId}>{project.title}</h3>
+        {project.link && (
+          <a href={project.link} aria-label={'View ' + project.title + ' on GitHub'}>
+            View on GitHub <ArrowIcon />
+          </a>
+        )}
+      </div>
+      <div>
+        <p>{project.description}</p>
+        <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+      </div>
+      <aside>
+        {project.outcomes.map(item => <div key={item.label}><b>{item.value}</b>{item.label}</div>)}
+      </aside>
+      <details className="project-details">
+        <summary>{project.detailTitle}</summary>
+        <ol>
+          {project.steps.map(step => (
+            <li key={step.title}>
+              <h4>{step.title}</h4>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </details>
+    </article>
+  );
+}
+
 function App() {
   return (
     <div id="top">
@@ -181,20 +261,7 @@ function App() {
         <section id="work">
           <small>01 / Projects</small>
           <h2>Selected work</h2>
-          {projects.map(project => (
-            <article key={project.number}>
-              <div>
-                <small>{project.category}</small>
-                <h3>{project.title}</h3>
-                {project.link && <a href={project.link} aria-label={'View '+project.title+' on GitHub'}>View on GitHub <ArrowIcon /></a>}
-              </div>
-              <div>
-                <p>{project.description}</p>
-                <div className="tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-              </div>
-              <aside>{project.outcomes.map(item => <div key={item.label}><b>{item.value}</b>{item.label}</div>)}</aside>
-            </article>
-          ))}
+          {projects.map(project => <Project key={project.number} project={project} />)}
         </section>
         <section id="journey">
           <small>02 / Experience</small>
